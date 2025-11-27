@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { useToast } from '@/composables/useToast';
 import IErrorsBack from "@/interfaces/Axios/IErrorsBack";
+import IImageSelected from '@/interfaces/FileUpload/IImageSelected';
 import { router } from '@/plugins/1.router';
 import { useAuthenticationStore } from "@/stores/useAuthenticationStore";
 import type { VForm } from 'vuetify/components/VForm';
@@ -41,6 +42,7 @@ const form = ref({
   ipsable_id: null as string | null,
   ipsable_type: null as string | null,
   type_vendor_id: null as string | null,
+  signature: null as string | null | File,
 })
 
 const clearForm = () => {
@@ -83,8 +85,23 @@ const submitForm = async () => {
 
     const url = form.value.id ? `/serviceVendor/update/${form.value.id}` : `/serviceVendor/store`
 
+    if (signature.value.imageFile) form.value.signature = signature.value.imageFile
+
     loading.form = true;
-    const { data, response } = await useAxios(url).post(form.value);
+
+    const formData = new FormData();
+    for (const key in form.value) {
+      if (!["type_vendor_id"].includes(key)) {
+        formData.append(key, form.value[key])
+      }
+      if (!["ipsable_id"].includes(key)) {
+        formData.append(key, form.value[key])
+      }
+    }
+    formData.append("type_vendor_id", form.value.type_vendor_id?.value);
+    formData.append("ipsable_id", form.value.ipsable_id?.value);
+
+    const { data, response } = await useAxios(url).post(formData);
 
     if (response.status == 200 && data) {
 
@@ -199,6 +216,21 @@ watch(
   { immediate: true }
 );
 
+//File SIGNATURE
+const signature = ref(useFileUpload())
+signature.value.allowedExtensions = ["jpg", "jpeg", "png"];
+watch(signature.value, (newVal, oldVal) => {
+  if (newVal.imageFile) form.value.signature = newVal.imageFile
+})
+
+const changeFile = (event: Event, signature: any) => {
+  // Definir un tipo para la respuesta
+  const response: IImageSelected = signature.handleImageSelected(event);
+
+  if (response.success == false && response.icon) {
+    openModalQuestion(response)
+  }
+}
 </script>
 
 
@@ -268,6 +300,24 @@ watch(
                     @input="errorsBack.ipsable_id = ''" :disabled="disabledFiledsView" :url="ipsables_select.url"
                     :array-info="ipsables_select.arrayInfo" :itemsData="ipsables_select.itemsData"
                     :firstFetch="false" />
+                </VCol>
+
+                <VCol sm="4">
+                  <VRow>
+                    <VCol>
+                      <VLabel>Firma</VLabel>
+                      <VFileInput accept="image/*" :loading="signature.loading" @change="changeFile($event, signature)"
+                        :key="signature.key">
+                      </VFileInput>
+                    </VCol>
+                  </VRow>
+
+                  <VRow v-if="signature.imageUrl || form.signature">
+                    <VCol class="d-flex justify-center ">
+                      <VImg :src="signature.imageUrl ?? storageBack(form.signature)" alt="alt"></VImg>
+                    </VCol>
+                  </VRow>
+
                 </VCol>
 
               </VRow>

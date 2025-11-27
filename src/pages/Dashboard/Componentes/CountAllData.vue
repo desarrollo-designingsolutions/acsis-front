@@ -46,8 +46,10 @@ const updateCountData = (data: any): void => {
     'countPendingPaymentDataStatusPending',
     'pendingPaymentsData',
     'inReviewVsPendingData',
-    'averageResponseTimeData',
-    'recoveredGlosasData'
+    'calculateAverageInvoiceTotal',
+    'recoveredGlosasData',
+    'getPendingGlosses',
+    'getCollectedPortfolio',
   ];
 
   dataMapping.forEach((key, index) => {
