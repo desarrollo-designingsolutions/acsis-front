@@ -54,9 +54,11 @@ const optionsTable = {
     company_id: authenticationStore.company.id,
   },
   headers: [
+    { key: 'service_vendor_name', title: 'Prestador', width: '150px', minWidth: '100px' },
     { key: 'entity_name', title: 'Entidad', width: '150px', minWidth: '100px' },
     { key: 'invoice_number', title: 'No Factura', width: '200px', minWidth: '150px' },
     { key: 'type', title: 'Tipo Factura', width: '200px', minWidth: '150px' },
+    { key: "total", title: 'Valor Factura', width: '250px', minWidth: '200px' },
     { key: "value_paid", title: 'Valor Pagado', width: '250px', minWidth: '200px' },
     { key: "value_glosa", title: 'Valor Glosa', width: '250px', minWidth: '200px' },
     { key: "radication_date", title: 'Fecha Radicación', width: '250px', minWidth: '200px' },
