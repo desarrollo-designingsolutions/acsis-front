@@ -1266,7 +1266,7 @@ const downloadTXT = async () => {
                 </AppSelectRemote>
               </VCol>
               <VCol cols="12" sm="4">
-                <AppTextField :requiredField="doctorIdType_validation.requiredField"
+                <AppTextField :requiredField="true"
                   label="Número de documento de identidad del médico o profesional de la salud"
                   v-model="form.doctorIdNumber" clearable :maxlength="16" counter
                   :errorMessages="errorsBack.doctorIdNumber" @input="errorsBack.doctorIdNumber = ''"
